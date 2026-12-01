@@ -18,6 +18,7 @@
 
 <ul>
   <li><strong>Chat window freedom:</strong> Move standard chat windows beyond the screen edges and hide their scrollbars. Place the chat input above the window and give it a simple dark background with a muted gold border.</li>
+  <li><strong>Manners border:</strong> If Manners is loaded, optionally draw the muted gold LH_ExpBar border over its notification area. The look selected in Manners stays saved. Enable <strong>Show LH Border on Manners</strong> in Settings or use <code>/lh_tweaks manners-lh-border on</code>.</li>
   <li><strong>Move the location bar and tooltip:</strong> Unlock and drag the zone name bar with its attached buttons, or move the default tooltip using its small drag handle and position preview. Lock either one at its saved position or reset it. Choose the texture of the health bar below the tooltip from a dropdown with previews of available status bar textures.</li>
   <li><strong>Player tooltip details:</strong> Enable <strong>Show player class and talents</strong> under the Tooltip section, or type <code>/lh_tweaks tooltip-player-details on</code>. Player names use their class color. A second line shows the specialization and talent distribution, such as <code>Feral (3/10/5)</code>, when the client provides those details. Other players may require a brief inspection delay; if their talents cannot be read, the tooltip shows only the available information. This option is off by default.</li>
   <li><strong>Target's target in the tooltip:</strong> Enable <strong>Show target's target in tooltip</strong> under Tooltip, or type <code>/lh_tweaks tooltip-target-of-target on</code>. A Target line shows whom the unit in the tooltip is targeting. Players appear in their class color; if the target is you, the line reads <code>MYSELF</code>. This option is off by default and works independently of player tooltip details.</li>
@@ -72,6 +73,12 @@
 <p>Thanks to Woffle of Dark Iron [US] and discoteq for <a href="https://www.curseforge.com/wow/addons/doomcooldownpulse">Doom_CooldownPulse</a>, and to Sideshow and Talyrius for <a href="https://www.curseforge.com/wow/addons/tinydps">TinyDPS</a>. Their work deserves recognition. LH CooldownPulse carries that pulse idea forward for this UI; LH TinyDPS is my own compact display for WoW's built-in meter data.</p>
 
 <h2 style="color: #73c9c4;">Changelog</h2>
+
+<p><strong>0.11.8 - Forever and Retail</strong></p>
+
+<ul>
+  <li>Added an optional LH_ExpBar-style border overlay for the Manners notification area, without changing Manners files or its selected look.</li>
+</ul>
 
 <p><strong>0.11.7 - Forever and Retail</strong></p>
 

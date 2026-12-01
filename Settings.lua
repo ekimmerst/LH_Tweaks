@@ -114,6 +114,7 @@ local function RegisterSettings()
             end)
         local initializer = Settings.CreateCheckbox(category, setting, function()
             if not Hub:IsFeatureAvailable(feature.key) then
+                if feature.key == "mannersLHBorder" then return "Manners must be loaded to use this option." end
                 return "Quest sorting is unavailable on clients with secret auras because changing Blizzard's tracker taints its aura checks."
             end
             if Hub:IsFeatureManaged(feature.key) then
@@ -199,7 +200,7 @@ events:SetScript("OnEvent", function(_, event, name)
     -- Retry if Blizzard's settings UI is loaded after this addon.
     if event == "PLAYER_LOGIN" or name == addonName or name == "Blizzard_Settings"
         or name == "Blizzard_Settings_Shared" then RegisterSettings() end
-    if name == "Leatrix_Plus" or event == "PLAYER_LOGIN" then Hub:RefreshSettings() end
+    if name == "Leatrix_Plus" or name == "Manners" or event == "PLAYER_LOGIN" then Hub:RefreshSettings() end
 end)
 
 -- Leatrix has no public setting-change event. Reevaluate only while settings are open.

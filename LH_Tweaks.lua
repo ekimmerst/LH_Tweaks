@@ -648,6 +648,7 @@ Apply = function()
     ApplyTooltipBarTexture()
     ApplyQuestSort()
     ApplyRaidManager()
+    if LH_Tweaks and LH_Tweaks.RefreshMannersBorder then LH_Tweaks:RefreshMannersBorder() end
     applied = LH_TweaksDB.chatWindow == true
     InstallFunctionHooks()
     local frames = DiscoverFrames()
@@ -742,6 +743,7 @@ local function Help()
     Print("/lh_tweaks glow-equipment on|off - show a stronger quality glow on equipment in bags and on the character sheet.")
     Print("/lh_tweaks instant-fishing-loot on|off - collect fishing loot without flashing the loot window; show remaining items if collection fails.")
     Print("/lh_tweaks replace-chatbar-frame on|off - use the LH_ExpBar border for chat input, or restore the standard border.")
+    Print("/lh_tweaks manners-lh-border on|off - show the LH_ExpBar border on the Manners prompt.")
     Print("/lh_tweaks unlock-tooltip on|off|reset - drag the bottom-right circle, lock the tooltip, or restore its default position.")
     Print("/lh_tweaks tooltip-player-details on|off - color player names by class and show available talents and specialization.")
     Print("/lh_tweaks tooltip-target-of-target on|off - show the tooltip unit's target in its class color.")
@@ -771,6 +773,7 @@ SlashCmdList.LH_TWEAKS = function(message)
         Print("remove-chatwindow-move-limit: " .. (LH_TweaksDB.chatWindow and "on" or "off") .. (pending and " (pending)" or ""))
         Print("move-chatbar-to-top: " .. (LH_TweaksDB.moveChatBarToTop and "on" or "off") .. (pending and " (pending)" or ""))
         Print("replace-chatbar-frame: " .. (LH_TweaksDB.replaceChatBarFrame and "on" or "off") .. (pending and " (pending)" or ""))
+        Print("manners-lh-border: " .. (LH_TweaksDB.mannersLHBorder and "on" or "off"))
         Print("auto-repair: " .. (LeatrixHandles("autoRepair") and "already handled by Leatrix Plus" or LH_TweaksDB.autoRepair and "on" or "off"))
         Print("auto-sell-greys: " .. (LeatrixHandles("autoSellGreys") and "already handled by Leatrix Plus" or LH_TweaksDB.autoSellGreys and "on" or "off"))
         Print("unlock-location-bar: " .. (LH_TweaksDB.locationBar and "on" or "off") .. (pending and " (pending)" or ""))
@@ -785,6 +788,7 @@ SlashCmdList.LH_TWEAKS = function(message)
         LH_TweaksDB.chatWindow = enabled
         LH_TweaksDB.moveChatBarToTop = enabled
         LH_TweaksDB.replaceChatBarFrame = enabled
+        LH_TweaksDB.mannersLHBorder = enabled
         LH_TweaksDB.autoRepair = enabled
         LH_TweaksDB.autoSellGreys = enabled
         LH_TweaksDB.locationBar = enabled
@@ -869,6 +873,10 @@ SlashCmdList.LH_TWEAKS = function(message)
         LH_TweaksDB.replaceChatBarFrame = value == "on"
         Apply()
         Print("replace-chatbar-frame: " .. value .. (pending and " (pending; applies after combat or when chat frames load)" or ""))
+    elseif command == "manners-lh-border" and (value == "on" or value == "off") and extra == "" then
+        LH_TweaksDB.mannersLHBorder = value == "on"
+        if LH_Tweaks and LH_Tweaks.RefreshMannersBorder then LH_Tweaks:RefreshMannersBorder() end
+        Print("manners-lh-border: " .. value)
     elseif command == "move-chatbar-to-top" and (value == "on" or value == "off") and extra == "" then
         LH_TweaksDB.moveChatBarToTop = value == "on"
         Apply()
@@ -920,6 +928,7 @@ Hub.features = {
     { key = "chatWindow", command = "remove-chatwindow-move-limit", section = "Chat", label = "Allow chat windows beyond screen edges", tooltip = "Remove movement limits and hide standard chat scrollbars." },
     { key = "moveChatBarToTop", command = "move-chatbar-to-top", section = "Chat", label = "Move chat input above the chat window", tooltip = "Place the input field above the chat window instead of below it." },
     { key = "replaceChatBarFrame", command = "replace-chatbar-frame", section = "Chat", label = "Replace the chat input border", tooltip = "Use the black background and muted gold border from LH_ExpBar. Disable to restore the Blizzard border." },
+    { key = "mannersLHBorder", command = "manners-lh-border", section = "Manners", label = "Show LH Border on Manners", tooltip = "Overlay the muted gold LH_ExpBar border on the Manners notification area, regardless of the look selected in Manners. Manners keeps its own look setting. Requires Manners." },
     { key = "locationBar", command = "unlock-location-bar", section = "Positioning", label = "Unlock the location bar", tooltip = "Drag the zone-name area to move the location bar and its attached buttons. Disable to lock it at the saved position." },
     { key = "unlockTooltip", command = "unlock-tooltip", section = "Positioning", label = "Unlock the default tooltip", tooltip = "Drag the small circle at the tooltip's bottom-right corner. Disable to lock the saved position." },
     { key = "tooltipPlayerDetails", command = "tooltip-player-details", section = "Tooltip", label = "Show player class and talents", tooltip = "Color player names by class and show their talent distribution (such as 3/10/5) and specialization when the client provides the information. Inspectable players may take a moment to update." },
@@ -940,7 +949,12 @@ function Hub:GetFeature(key)
     return not LeatrixHandles(key) and LH_TweaksDB and LH_TweaksDB[key] == true or false
 end
 function Hub:IsFeatureAvailable(key)
-    return key ~= "sortQuestsByLevel" or questSortSupported
+    if key == "sortQuestsByLevel" then return questSortSupported end
+    if key == "mannersLHBorder" then
+        local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
+        return isLoaded and isLoaded("Manners") or false
+    end
+    return true
 end
 function Hub:RunCommand(command) SlashCmdList.LH_TWEAKS(command) end
 function Hub:RegisterModule(id, title, build)
@@ -974,6 +988,7 @@ events:SetScript("OnEvent", function(_, event, name)
         LH_TweaksDB.chatWindow = LH_TweaksDB.chatWindow == true
         LH_TweaksDB.moveChatBarToTop = LH_TweaksDB.moveChatBarToTop == true
         LH_TweaksDB.replaceChatBarFrame = LH_TweaksDB.replaceChatBarFrame == true
+        LH_TweaksDB.mannersLHBorder = LH_TweaksDB.mannersLHBorder == true
         LH_TweaksDB.autoRepair = LH_TweaksDB.autoRepair == true
         LH_TweaksDB.autoSellGreys = LH_TweaksDB.autoSellGreys == true
         LH_TweaksDB.locationBar = LH_TweaksDB.locationBar == true
