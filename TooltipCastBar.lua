@@ -134,7 +134,9 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall
         if frame == tooltip then Refresh() end
     end)
 end
-tooltip:HookScript("OnTooltipSetUnit", Refresh)
+if not tooltip.HasScript or tooltip:HasScript("OnTooltipSetUnit") then
+    tooltip:HookScript("OnTooltipSetUnit", Refresh)
+end
 
 function Hub:RefreshTooltipCastBar()
     Refresh()

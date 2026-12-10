@@ -174,7 +174,9 @@ local function DrawTarget()
         end
         return
     end
-    if Plain(SafeCall(UnitIsUnit, target, "player")) then name = "MYSELF" end
+    if Plain(SafeCall(UnitIsUnit, target, "player")) then
+        name = Plain(SafeCall(UnitIsUnit, unit, "player")) and "MYSELF" or "ME"
+    end
     local _, class = SafeCall(UnitClass, target)
     local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[Plain(class)]
     if not targetLine then
@@ -274,7 +276,9 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall
         if frame == tooltip then Draw() end
     end)
 end
-tooltip:HookScript("OnTooltipSetUnit", Draw)
+if not tooltip.HasScript or tooltip:HasScript("OnTooltipSetUnit") then
+    tooltip:HookScript("OnTooltipSetUnit", Draw)
+end
 tooltip:HookScript("OnUpdate", function(_, elapsed)
     if not LH_TweaksDB or not LH_TweaksDB.tooltipTargetOfTarget then return end
     tooltip.targetRefreshElapsed = (tooltip.targetRefreshElapsed or 0) + elapsed
