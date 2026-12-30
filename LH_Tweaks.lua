@@ -748,6 +748,7 @@ local function Help()
     Print("/lh_tweaks tooltip-player-details on|off - color player names by class and show available talents and specialization.")
     Print("/lh_tweaks tooltip-target-of-target on|off - show the tooltip unit's target in its class color.")
     Print("/lh_tweaks tooltip-castbar on|off - show the tooltip unit's cast bar below its health bar.")
+    Print("/lh_tweaks castbar-timer on|off - show the remaining cast or channel time beside your cast bar.")
     Print("/lh_tweaks hide-raid-manager-in-group on|off - hide the left raid controls while in a party or raid.")
     Print("/lh_tweaks unlock-location-bar on|off|reset - drag the location bar with its attached buttons, lock it in place, or restore its original position.")
     Print("/lh_tweaks all on|off - enable or disable all tweaks; merchant actions start on the next visit.")
@@ -781,6 +782,7 @@ SlashCmdList.LH_TWEAKS = function(message)
         Print("tooltip-player-details: " .. (LH_TweaksDB.tooltipPlayerDetails and "on" or "off"))
         Print("tooltip-target-of-target: " .. (LH_TweaksDB.tooltipTargetOfTarget and "on" or "off"))
         Print("tooltip-castbar: " .. (LH_TweaksDB.tooltipCastBar and "on" or "off"))
+        Print("castbar-timer: " .. (LH_TweaksDB.castBarTimer and "on" or "off"))
         Print("hide-raid-manager-in-group: " .. (LH_TweaksDB.hideRaidManagerInGroup and "on" or "off") .. (pending and " (pending)" or ""))
         Print("instant-fishing-loot: " .. (LH_TweaksDB.instantFishingLoot and "on" or "off"))
     elseif command == "all" and (value == "on" or value == "off") and extra == "" then
@@ -797,6 +799,7 @@ SlashCmdList.LH_TWEAKS = function(message)
         LH_TweaksDB.tooltipTargetOfTarget = enabled
         LH_TweaksDB.tooltipCastBar = enabled
         LH_TweaksDB.hideRaidManagerInGroup = enabled
+        LH_TweaksDB.castBarTimer = enabled
         LH_TweaksDB.instantFishingLoot = enabled
         LH_TweaksDB.glowEquipment = enabled
         LH_TweaksDB.sortQuestsByLevel = questSortSupported and enabled
@@ -804,6 +807,7 @@ SlashCmdList.LH_TWEAKS = function(message)
         if LH_Tweaks and LH_Tweaks.RefreshEquipmentGlow then LH_Tweaks:RefreshEquipmentGlow() end
         if LH_Tweaks and LH_Tweaks.RefreshTooltipDetails then LH_Tweaks:RefreshTooltipDetails() end
         if LH_Tweaks and LH_Tweaks.RefreshTooltipCastBar then LH_Tweaks:RefreshTooltipCastBar() end
+        if LH_Tweaks and LH_Tweaks.RefreshCastTimer then LH_Tweaks:RefreshCastTimer() end
         Print("All tweaks: " .. value .. (pending and " (layout changes pending; apply after combat or when UI frames load)" or ""))
     elseif command == "unlock-location-bar" and (value == "on" or value == "off" or value == "reset") and extra == "" then
         if value == "reset" then
@@ -839,6 +843,10 @@ SlashCmdList.LH_TWEAKS = function(message)
         LH_TweaksDB.tooltipCastBar = value == "on"
         if LH_Tweaks and LH_Tweaks.RefreshTooltipCastBar then LH_Tweaks:RefreshTooltipCastBar() end
         Print("tooltip-castbar: " .. value)
+    elseif command == "castbar-timer" and (value == "on" or value == "off") and extra == "" then
+        LH_TweaksDB.castBarTimer = value == "on"
+        if LH_Tweaks and LH_Tweaks.RefreshCastTimer then LH_Tweaks:RefreshCastTimer() end
+        Print("castbar-timer: " .. value)
     elseif command == "hide-raid-manager-in-group" and (value == "on" or value == "off") and extra == "" then
         LH_TweaksDB.hideRaidManagerInGroup = value == "on"
         Apply()
@@ -934,6 +942,7 @@ Hub.features = {
     { key = "tooltipPlayerDetails", command = "tooltip-player-details", section = "Tooltip", label = "Show player class and talents", tooltip = "Color player names by class and show their talent distribution (such as 3/10/5) and specialization when the client provides the information. Inspectable players may take a moment to update." },
     { key = "tooltipTargetOfTarget", command = "tooltip-target-of-target", section = "Tooltip", label = "Show target's target in tooltip", tooltip = "Show who the unit in the tooltip is targeting. Player names use their class color; you appear as MYSELF when targeting yourself, or ME when another unit targets you. Enabled separately from player class and talent details." },
     { key = "tooltipCastBar", command = "tooltip-castbar", section = "Tooltip", label = "Show tooltip cast bar", tooltip = "Show the current spell cast or channel of the unit in the tooltip below its health bar. The bar appears only while that unit is casting." },
+    { key = "castBarTimer", command = "castbar-timer", section = "Cast Bar", label = "Show remaining cast time", tooltip = "Show the remaining time of your current cast or channel in seconds to the right of Blizzard's cast bar." },
     { key = "hideRaidManagerInGroup", command = "hide-raid-manager-in-group", section = "Group", label = "Hide raid controls while grouped", tooltip = "Hide Blizzard's left-side raid controls, including marker buttons, while in a party or raid. Show them again when you leave the group." },
     { key = "autoRepair", command = "auto-repair", section = "Merchants", label = "Automatically repair equipment", tooltip = "Repair at merchants using your own money when the full repair cost is affordable." },
     { key = "autoSellGreys", command = "auto-sell-greys", section = "Merchants", label = "Automatically sell grey items", tooltip = "Sell poor-quality items from your bags on your next merchant visit." },
@@ -974,6 +983,7 @@ function Hub:RestoreDefaults()
     if self.RefreshEquipmentGlow then self:RefreshEquipmentGlow() end
     if self.RefreshTooltipDetails then self:RefreshTooltipDetails() end
     if self.RefreshTooltipCastBar then self:RefreshTooltipCastBar() end
+    if self.RefreshCastTimer then self:RefreshCastTimer() end
     if self.RefreshSettings then self:RefreshSettings() end
 end
 
@@ -998,6 +1008,7 @@ events:SetScript("OnEvent", function(_, event, name)
         LH_TweaksDB.tooltipCastBar = LH_TweaksDB.tooltipCastBar == true
         LH_TweaksDB.hideRaidManagerInGroup = LH_TweaksDB.hideRaidManagerInGroup == true
         LH_TweaksDB.instantFishingLoot = LH_TweaksDB.instantFishingLoot == true
+        LH_TweaksDB.castBarTimer = LH_TweaksDB.castBarTimer == true
         LH_TweaksDB.glowEquipment = LH_TweaksDB.glowEquipment ~= false
         LH_TweaksDB.sortQuestsByLevel = LH_TweaksDB.sortQuestsByLevel == true
         if type(LH_TweaksDB.tooltipHealthBarTexture) ~= "string" then LH_TweaksDB.tooltipHealthBarTexture = "default" end
