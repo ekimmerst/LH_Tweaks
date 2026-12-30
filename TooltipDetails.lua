@@ -86,7 +86,15 @@ local function MainTree(points, names)
     local best = 1
     for i = 2, 3 do if points[i] > points[best] then best = i end end
     if points[best] == 0 then return nil end
-    return names and names[best]
+    return names and names[best], best
+end
+
+function Hub:GetPlayerTalentTree()
+    local _, class = SafeCall(UnitClass, "player")
+    class = Plain(class)
+    local points = forever and ForeverTalents("player", false) or LegacyTalents(false)
+    local name, index = MainTree(points, treeNames[class])
+    return index, name, points
 end
 
 local function ModernSpec(unit, self)
